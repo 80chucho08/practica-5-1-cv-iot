@@ -1,0 +1,115 @@
+:root {
+  --c-left: #38c6f4;
+  --c-right: #ffb347;
+  --c-ok: #3ddc97;
+  --c-warn: #ffcc4d;
+  --c-err: #ff6b6b;
+  --c-off: #9aa4b2;
+  --focus: #ffd84d;
+}
+
+body { background: #0f1218; }
+.app-header { background: #151a23; }
+.card { background: #161b24; border-color: #262d3a; }
+.card-header { background: #1b2130; border-color: #262d3a; }
+
+/* Foco visible y de alto contraste en todo control interactivo */
+:focus-visible { outline: 3px solid var(--focus) !important; outline-offset: 2px; box-shadow: none !important; }
+
+/* ===== Escenario: video + canvas alineados con la misma relación de aspecto ===== */
+.stage {
+  --ar: 16 / 9;
+  position: relative;
+  aspect-ratio: var(--ar);
+  width: min(100%, calc(68vh * (var(--ar))));
+  margin-inline: auto;
+  background: #000;
+  border-radius: .5rem;
+  overflow: hidden;
+}
+.stage video, .stage canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+}
+.stage video { object-fit: fill; }
+.stage.mirror video { transform: scaleX(-1); } /* el canvas NO se voltea: se dibuja con x espejada */
+.stage-placeholder {
+  position: absolute; inset: 0; display: grid; place-content: center; text-align: center;
+  color: #c9d1dc; padding: 1rem;
+}
+.stage.activo .stage-placeholder { display: none; }
+
+/* ===== Etiqueta de movimiento en vivo ===== */
+.movement {
+  --mc: var(--c-off);
+  display: flex; align-items: center; gap: .9rem;
+  margin-bottom: .75rem; padding: .6rem .9rem;
+  border: 2px solid var(--mc); border-radius: .6rem;
+  background: color-mix(in srgb, var(--mc) 14%, #161b24);
+}
+.movement-icon {
+  flex: 0 0 auto; display: grid; place-items: center; width: 3rem; height: 3rem;
+  border-radius: 50%; background: var(--mc); color: #0f1218; font-size: 1.7rem; font-weight: 800; line-height: 1;
+}
+.movement-text { display: flex; flex-direction: column; min-width: 0; }
+.movement-title { font-size: 1.35rem; font-weight: 700; color: #fff; }
+.movement-detail { font-size: .875rem; color: #c9d1dc; }
+.movement[data-nivel="idle"] { --mc: var(--c-off); }
+.movement[data-nivel="pending"] { --mc: var(--c-warn); }
+.movement[data-nivel="active"] { --mc: var(--c-ok); }
+.movement[data-nivel="toggle"] { --mc: #c8a9ff; }
+.movement[data-nivel="stop"] { --mc: var(--c-err); }
+.movement[data-nivel="warn"] { --mc: #e08a3c; }
+
+/* ===== Manos ===== */
+.hand-card { border: 1px solid #262d3a; border-radius: .5rem; padding: .6rem .75rem; height: 100%; }
+.hand-card dl { display: grid; grid-template-columns: auto 1fr; gap: .1rem .75rem; font-size: .875rem; }
+.hand-card dt { font-weight: 400; color: #aab4c3; }
+.hand-card dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
+.hand-card[data-presente="false"] { opacity: .6; }
+.hand-dot { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; margin-right: .4rem; vertical-align: baseline; }
+.hand-dot.left { background: var(--c-left); }
+.hand-dot.right { background: var(--c-right); }
+
+/* ===== Gesto → comando ===== */
+.kv { display: grid; grid-template-columns: auto 1fr; gap: .25rem .75rem; font-size: .9rem; }
+.kv dt { font-weight: 400; color: #aab4c3; }
+.kv dd { margin: 0; text-align: right; word-break: break-word; }
+
+/* ===== Indicadores: color + texto (no depende solo del color) ===== */
+.ind { font-weight: 600; font-size: .875rem; }
+.ind::before { content: "●"; margin-right: .35rem; }
+.ind[data-nivel="ok"] { color: var(--c-ok); }
+.ind[data-nivel="warn"] { color: var(--c-warn); }
+.ind[data-nivel="err"] { color: var(--c-err); }
+.ind[data-nivel="off"] { color: var(--c-off); }
+
+.state-badge { font-size: .9rem; letter-spacing: .04em; color: #0f1218; }
+.state-badge[data-state="DESARMADO"] { background: var(--c-off); }
+.state-badge[data-state="LOCAL"] { background: var(--c-left); }
+.state-badge[data-state="ARMADO"] { background: var(--c-ok); }
+.state-badge[data-state="ENVIANDO"] { background: var(--c-warn); }
+.state-badge[data-state="ERROR"] { background: var(--c-err); }
+
+.btn-stop { font-weight: 800; letter-spacing: .06em; min-height: 3.5rem; }
+#btn-armar[aria-pressed="true"] { background: var(--c-warn); color: #111; }
+
+/* ===== Consola ===== */
+.console {
+  list-style: none; margin: 0; padding: .5rem .75rem; height: 16rem; overflow-y: auto;
+  font: .8rem/1.45 ui-monospace, SFMono-Regular, Consolas, monospace; background: #0b0e13;
+}
+.console li { white-space: pre-wrap; word-break: break-word; }
+.console time { color: #7d8796; margin-right: .5rem; }
+.console .nivel-ok { color: var(--c-ok); }
+.console .nivel-warn { color: var(--c-warn); }
+.console .nivel-err { color: var(--c-err); }
+.console .nivel-cmd { color: #c8a9ff; }
+
+@media (max-width: 575.98px) {
+  .stage { width: 100%; }
+  /* En móvil DETENER queda siempre visible, fijo al pie */
+  .btn-stop { position: fixed; left: .75rem; right: .75rem; bottom: .75rem; z-index: 1030; box-shadow: 0 .5rem 1.5rem rgba(0,0,0,.6); }
+  body { padding-bottom: 5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

@@ -1,0 +1,12 @@
+{
+  "name": "practica-5-1-cv-iot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Práctica 5.1: reconocimiento de gestos de ambas manos (MediaPipe) para el vehículo IoT. Frontend estático, sin compilación.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\"",
+    "start": "python servidor_local.py 3000 localhost"
+  },
+  "license": "UNLICENSED"
+}

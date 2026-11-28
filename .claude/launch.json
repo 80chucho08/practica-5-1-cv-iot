@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "cv-iot-local",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["servidor_local.py", "3000", "localhost"],
+      "port": 3000,
+      "url": "http://localhost:3000"
+    }
+  ]
+}
