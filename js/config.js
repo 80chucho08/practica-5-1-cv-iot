@@ -29,7 +29,9 @@ export const ROUTES = Object.freeze({
   stop: `/api/vehiculos/${VEHICLE_ID}/detener`
 });
 export const REQUEST_TIMEOUT_MS = 8000;
-export const STOP_TIMEOUT_MS = 2000;
+// El backend espera el ACK del firmware hasta 3 s (enviar_comando_y_esperar_ack): DETENER debe esperar más,
+// o el navegador abortaría y marcaría ERROR aunque el firmware sí haya apagado las salidas.
+export const STOP_TIMEOUT_MS = 4500;
 export const HEALTH_INTERVAL_MS = 30000;
 
 // ===== Símbolos gestuales → código del catálogo real (firmware wifi_excavadora) =====
