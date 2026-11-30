@@ -120,6 +120,35 @@
           </div>
         </section>
 
+        <section class="card" aria-labelledby="titulo-sesion">
+          <div class="card-header"><h2 id="titulo-sesion" class="h6 mb-0">Sesión y conexión AWS</h2></div>
+          <div class="card-body">
+            <form id="form-login" class="d-grid gap-2" autocomplete="on" novalidate>
+              <div>
+                <label class="form-label small mb-1" for="login-email">Correo</label>
+                <input class="form-control form-control-sm" type="email" id="login-email" name="email" autocomplete="username" required maxlength="120">
+              </div>
+              <div>
+                <label class="form-label small mb-1" for="login-password">Contraseña</label>
+                <input class="form-control form-control-sm" type="password" id="login-password" name="password" autocomplete="current-password" required maxlength="128">
+              </div>
+              <button type="submit" class="btn btn-sm btn-outline-light" id="btn-login">Iniciar sesión</button>
+              <p class="small text-body-secondary mb-0">Cuenta del backend existente. El token se guarda solo en esta pestaña.</p>
+            </form>
+            <div id="sesion-activa" hidden>
+              <p class="mb-2 small"><span class="text-body-secondary">Usuario:</span> <strong id="sesion-usuario"></strong></p>
+              <label class="form-label small mb-1" for="sel-unidad">Unidad</label>
+              <select class="form-select form-select-sm mb-2" id="sel-unidad" aria-describedby="ayuda-unidad"></select>
+              <p class="mb-2 small" id="ayuda-unidad"><span class="text-body-secondary">Catálogo:</span> <span id="sesion-catalogo">—</span></p>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-sm btn-outline-info" id="btn-wss">Reconectar WSS</button>
+                <button type="button" class="btn btn-sm btn-outline-warning" id="btn-wss-caida" title="Prueba D: cierra el WSS como una caída de red">Simular caída WSS</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-logout">Cerrar sesión</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section class="card" aria-labelledby="titulo-estado">
           <div class="card-header"><h2 id="titulo-estado" class="h6 mb-0">Indicadores</h2></div>
           <ul class="list-group list-group-flush" id="indicadores">

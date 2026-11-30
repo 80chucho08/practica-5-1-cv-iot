@@ -17,22 +17,37 @@ export const MEDIAPIPE = Object.freeze({
 
 // ===== Backend existente (no se modifica; solo se consume) =====
 export const API_BASE = 'https://vehiculo-iot-itp.duckdns.org';
-export const VEHICLE_ID = 1; // unidad de prueba; se confirma en la fase 6
-export const WS_URL = `${API_BASE.replace(/^http/, 'ws')}/ws/vehiculos/${VEHICLE_ID}`;
+// La unidad NO es fija: sale de las unidades visibles para la cuenta (la API responde 404 por una ajena).
+export const wsUrl = (idVehiculo) => `${API_BASE.replace(/^http/, 'ws')}/ws/vehiculos/${encodeURIComponent(idVehiculo)}`;
+const v = (id) => `/api/vehiculos/${encodeURIComponent(id)}`;
 export const ROUTES = Object.freeze({
   apiHealth: '/',
   dbHealth: '/health/db',
   login: '/api/auth/login',
+  renew: '/api/auth/renovar',
+  logout: '/api/auth/logout',
   wsTicket: '/api/ws/ticket',
-  catalog: `/api/vehiculos/${VEHICLE_ID}/comandos`,
-  execute: (idComando) => `/api/vehiculos/${VEHICLE_ID}/comandos/${encodeURIComponent(idComando)}/ejecutar`,
-  stop: `/api/vehiculos/${VEHICLE_ID}/detener`
+  myVehicles: '/api/mis-vehiculos',       // comprador: solo sus unidades
+  allVehicles: '/api/vehiculos',          // admin
+  catalog: (idVehiculo) => `${v(idVehiculo)}/comandos`,
+  execute: (idVehiculo, idComando) => `${v(idVehiculo)}/comandos/${encodeURIComponent(idComando)}/ejecutar`,
+  stop: (idVehiculo) => `${v(idVehiculo)}/detener`
 });
+export const VEHICLE_KEY = 'cv-iot-unidad'; // última unidad elegida (sessionStorage)
 export const REQUEST_TIMEOUT_MS = 8000;
 // El backend espera el ACK del firmware hasta 3 s (enviar_comando_y_esperar_ack): DETENER debe esperar más,
 // o el navegador abortaría y marcaría ERROR aunque el firmware sí haya apagado las salidas.
 export const STOP_TIMEOUT_MS = 4500;
 export const HEALTH_INTERVAL_MS = 30000;
+export const SESSION_KEY = 'cv-iot-sesion';     // sessionStorage: se borra al cerrar la pestaña
+export const RENEW_BEFORE_MS = 5 * 60 * 1000;  // renovar el token (30 min) cuando falten 5 min
+// Reconexión WSS: espera creciente con límite. Nunca reenvía comandos al reconectar.
+export const WS_RECONNECT = Object.freeze({ baseMs: 1000, maxMs: 15000, maxAttempts: 6 });
+// Eventos WSS que publica el backend (tipos tomados del código de la API; los demás se descartan).
+export const WS_EVENT_TYPES = Object.freeze([
+  'estado_inicial', 'dispositivo_estado', 'estado_actualizado', 'comando_individual', 'comando_individual_completado',
+  'comando_demo', 'demo_iniciada', 'demo_completada', 'demo_cancelada', 'demo_error', 'reserva_finalizada', 'error'
+]);
 
 // ===== Símbolos gestuales → código del catálogo real (firmware wifi_excavadora) =====
 // tipo 'sostenido': el motor sigue hasta DETENER; 'toggle': pulso único.

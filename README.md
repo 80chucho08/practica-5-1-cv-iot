@@ -14,14 +14,14 @@ Aplicación web **independiente** (solo frontend, sin compilación) que detecta 
 |---|---|---|
 | 1 | Estructura modular, servidor local, README | Hecho |
 | 2 | Cámara + Hand Landmarker (VIDEO, 2 manos), dibujo de 21 puntos | Hecho (falta probar con cámara real) |
-| 3 | Motor de gestos puro + calibración + pruebas unitarias | Hecho (33 pruebas) |
+| 3 | Motor de gestos puro + calibración + pruebas unitarias | Hecho |
 | 4 | Filtro temporal, arbitraje y estados de seguridad + pruebas | Hecho |
 | 5 | Interfaz completa, modo local simulado | Hecho |
-| 6 | Verificación de contratos en Swagger/Postman (instancias encendidas) | Pendiente |
-| 7 | Cliente REST (login, catálogo, ejecutar, DETENER) y cliente WSS | Pendiente |
-| 8 | Pruebas funcionales B–E con cliente WSS independiente | Pendiente |
+| 6 | Verificación de contratos (OpenAPI desplegado v1.2.0) | Hecho; falta evidencia en Swagger/Postman |
+| 7 | Cliente REST (login, unidades, catálogo, ejecutar, DETENER) y cliente WSS | Hecho |
+| 8 | Pruebas funcionales A–E con Postman como cliente WSS ([docs/pruebas-funcionales.md](docs/pruebas-funcionales.md)) | Ejecutadas; falta llenar la tabla de resultados |
 | 9 | GitHub + Vercel + CORS del origen Vercel | Pendiente |
-| 10 | Guía de integración con CONTROL, evidencias, PDF | Pendiente |
+| 10 | Guía de integración con CONTROL ([docs/integracion-control.md](docs/integracion-control.md)), evidencias, PDF | Guía hecha; evidencias y PDF pendientes |
 
 ## Estructura
 
@@ -37,10 +37,12 @@ practica-5-1-cv-iot/
 │   ├── hand-tracker.js     HandLandmarker (VIDEO, numHands 2), detectForVideo con tiempo monotónico
 │   ├── gesture-engine.js   PURO: geometría de landmarks → gesto candidato; calibración
 │   ├── command-controller.js PURO (sin DOM/red): filtro 250 ms, arbitraje, estados, DETENER
-│   ├── api-client.js       Fetch + timeout + validación JSON; salud de API y RDS
-│   ├── ws-client.js        Cliente WSS (fase 7)
+│   ├── api-client.js       Fetch + timeout + validación JSON: login, catálogo, ejecutar, DETENER, ticket, salud
+│   ├── command-adapter.js  Símbolo gestual → id_comando real; sender REST inyectable (reutilizable en CONTROL)
+│   ├── ws-client.js        WSS: ticket por intento, reconexión con límite, filtro por unidad y tipo
 │   └── ui.js               Solo DOM (textContent), dibujo en canvas
-├── tests/                  node:test con landmarks sintéticos
+├── docs/integracion-control.md  Guía de integración futura con CONTROL
+├── tests/                  node:test con landmarks sintéticos y WebSocket falso
 ├── servidor_local.py       Servidor estático en http://localhost:3000
 └── package.json            Solo scripts (sin dependencias)
 ```
@@ -156,7 +158,8 @@ modelo. La confianza de lateralidad del modelo se muestra por separado.
 - [x] Mensajes remotos con `textContent` (sin `innerHTML`).
 - [x] Sin acceso directo a MySQL: solo la API.
 - [ ] HTTPS/WSS desde Vercel y origen Vercel en CORS (fase 9).
-- [ ] Autenticación del backend (Bearer + ticket WSS) en el cliente (fase 7).
+- [x] Autenticación del backend: Bearer en sessionStorage + ticket WSS de un solo uso.
+- [x] El envío real solo se habilita con sesión, catálogo, API y WSS en verde.
 
 ## Créditos
 
