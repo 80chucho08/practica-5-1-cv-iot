@@ -40,7 +40,8 @@ practica-5-1-cv-iot/
 │   ├── api-client.js       Fetch + timeout + validación JSON: login, catálogo, ejecutar, DETENER, ticket, salud
 │   ├── command-adapter.js  Símbolo gestual → id_comando real; sender REST inyectable (reutilizable en CONTROL)
 │   ├── ws-client.js        WSS: ticket por intento, reconexión con límite, filtro por unidad y tipo
-│   └── ui.js               Solo DOM (textContent), dibujo en canvas
+│   ├── ui.js               Solo DOM (textContent), dibujo en canvas
+│   └── theme.js            Tema claro/oscuro (switch en el header; preferencia en localStorage)
 ├── docs/integracion-control.md  Guía de integración futura con CONTROL
 ├── tests/                  node:test con landmarks sintéticos y WebSocket falso
 ├── servidor_local.py       Servidor estático en http://localhost:3000
