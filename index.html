@@ -11,6 +11,16 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/crane-sim.css">
+  <!-- Three.js (versión fijada) para la simulación 3D: se resuelve con import map, sin compilación. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
@@ -41,7 +51,7 @@
   <main id="principal" class="container-xl py-3">
     <div class="row g-3">
       <!-- ===== Cámara ===== -->
-      <section class="col-lg-8" aria-labelledby="titulo-camara">
+      <section class="col-lg-7" id="col-camara" aria-labelledby="titulo-camara">
         <div class="card h-100">
           <div class="card-header d-flex flex-wrap align-items-center gap-2">
             <h2 id="titulo-camara" class="h6 mb-0 me-auto">Cámara y 21 puntos por mano</h2>
@@ -113,76 +123,107 @@
         </div>
       </section>
 
-      <!-- ===== Control y estado ===== -->
-      <div class="col-lg-4 d-flex flex-column gap-3">
-        <section class="card" aria-labelledby="titulo-control">
-          <div class="card-header"><h2 id="titulo-control" class="h6 mb-0">Control</h2></div>
-          <div class="card-body d-grid gap-2">
-            <button type="button" class="btn btn-danger btn-lg btn-stop" id="btn-detener"
-                    aria-keyshortcuts="Escape">DETENER <span class="small fw-normal">(Esc)</span></button>
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" role="switch" id="chk-local" checked>
-              <label class="form-check-label" for="chk-local">Modo local (simulación, sin red)</label>
+      <!-- ===== Simulación 3D (solo en modo local) ===== -->
+      <section class="col-lg-5" id="panel-grua" aria-labelledby="titulo-grua">
+        <div class="card h-100">
+          <div class="card-header d-flex flex-wrap align-items-center gap-2">
+            <h2 id="titulo-grua" class="h6 mb-0 me-auto">Simulación 3D · Excavadora 970</h2>
+            <span class="sim-badge">Modo local</span>
+          </div>
+          <div class="card-body d-flex flex-column gap-2">
+            <div class="crane-view" id="grua-vista">
+              <p class="crane-placeholder" id="grua-aviso">Cargando simulación 3D…</p>
             </div>
-            <button type="button" class="btn btn-outline-warning" id="btn-armar" aria-pressed="false"
-                    aria-describedby="ayuda-armar">Habilitar envío</button>
-            <p class="small text-body-secondary mb-0" id="ayuda-armar">Inicia desarmado. Tras habilitar, muestra ambas manos en neutral antes del primer gesto.</p>
-          </div>
-        </section>
-
-        <section class="card" aria-labelledby="titulo-sesion">
-          <div class="card-header"><h2 id="titulo-sesion" class="h6 mb-0">Sesión y conexión AWS</h2></div>
-          <div class="card-body">
-            <form id="form-login" class="d-grid gap-2" autocomplete="on" novalidate>
-              <div>
-                <label class="form-label small mb-1" for="login-email">Correo</label>
-                <input class="form-control form-control-sm" type="email" id="login-email" name="email" autocomplete="username" required maxlength="120">
-              </div>
-              <div>
-                <label class="form-label small mb-1" for="login-password">Contraseña</label>
-                <input class="form-control form-control-sm" type="password" id="login-password" name="password" autocomplete="current-password" required maxlength="128">
-              </div>
-              <button type="submit" class="btn btn-sm btn-primary" id="btn-login">Iniciar sesión</button>
-              <p class="small text-body-secondary mb-0">Cuenta del backend existente. El token se guarda solo en esta pestaña.</p>
-            </form>
-            <div id="sesion-activa" hidden>
-              <p class="mb-2 small"><span class="text-body-secondary">Usuario:</span> <strong id="sesion-usuario"></strong></p>
-              <label class="form-label small mb-1" for="sel-unidad">Unidad</label>
-              <select class="form-select form-select-sm mb-2" id="sel-unidad" aria-describedby="ayuda-unidad"></select>
-              <p class="mb-2 small" id="ayuda-unidad"><span class="text-body-secondary">Catálogo:</span> <span id="sesion-catalogo">—</span></p>
-              <div class="d-flex flex-wrap gap-2">
-                <button type="button" class="btn btn-sm btn-outline-info" id="btn-wss">Reconectar WSS</button>
-                <button type="button" class="btn btn-sm btn-outline-warning" id="btn-wss-caida" title="Prueba D: cierra el WSS como una caída de red">Simular caída WSS</button>
-                <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-logout">Cerrar sesión</button>
-              </div>
+            <div class="d-flex flex-wrap gap-2" role="group" aria-label="Controles de la simulación 3D">
+              <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-grua-caja" disabled>Agregar caja</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-grua-vista" disabled>Centrar vista</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-grua-reiniciar" disabled>Reiniciar escena</button>
             </div>
+            <p class="small text-body-secondary mb-0">
+              Arrastra para rotar · rueda para acercar · clic derecho para desplazar.
+              Replica los comandos simulados; no envía nada a la API.
+            </p>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section class="card" aria-labelledby="titulo-estado">
-          <div class="card-header"><h2 id="titulo-estado" class="h6 mb-0">Indicadores</h2></div>
-          <ul class="list-group list-group-flush" id="indicadores">
-            <li class="list-group-item d-flex justify-content-between"><span>Cámara</span><span class="ind" data-ind="camara" data-nivel="off">Apagada</span></li>
-            <li class="list-group-item d-flex justify-content-between"><span>Modelo</span><span class="ind" data-ind="modelo" data-nivel="off">Sin cargar</span></li>
-            <li class="list-group-item d-flex justify-content-between"><span>API AWS</span><span class="ind" data-ind="api" data-nivel="off">Sin verificar</span></li>
-            <li class="list-group-item d-flex justify-content-between"><span>WSS</span><span class="ind" data-ind="wss" data-nivel="off">Sin conectar</span></li>
-            <li class="list-group-item d-flex justify-content-between"><span>RDS</span><span class="ind" data-ind="rds" data-nivel="off">Sin verificar</span></li>
-          </ul>
-        </section>
-
-        <section class="card" aria-labelledby="titulo-comando">
-          <div class="card-header"><h2 id="titulo-comando" class="h6 mb-0">Gesto → comando</h2></div>
-          <div class="card-body">
-            <dl class="kv mb-0" aria-live="polite">
-              <dt>Gesto estable</dt><dd id="v-gesto">—</dd>
-              <dt>Comando solicitado</dt><dd id="v-comando">—</dd>
-              <dt>Respuesta HTTP</dt><dd id="v-http">—</dd>
-              <dt>Último evento WSS</dt><dd id="v-evento">—</dd>
-              <dt>Movimiento activo</dt><dd id="v-activo">—</dd>
-            </dl>
-            <p class="small text-body-secondary mt-2 mb-0">Una respuesta HTTP aceptada o un evento WSS no confirman ejecución física.</p>
+      <!-- ===== Control y estado (debajo de la cámara y la simulación) ===== -->
+      <div class="col-12">
+        <div class="row g-3">
+          <div class="col-md-6 col-xl-3">
+            <section class="card h-100" aria-labelledby="titulo-control">
+              <div class="card-header"><h2 id="titulo-control" class="h6 mb-0">Control</h2></div>
+              <div class="card-body d-grid gap-2">
+                <button type="button" class="btn btn-danger btn-lg btn-stop" id="btn-detener"
+                        aria-keyshortcuts="Escape">DETENER <span class="small fw-normal">(Esc)</span></button>
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" role="switch" id="chk-local" checked>
+                  <label class="form-check-label" for="chk-local">Modo local (simulación, sin red)</label>
+                </div>
+                <button type="button" class="btn btn-outline-warning" id="btn-armar" aria-pressed="false"
+                        aria-describedby="ayuda-armar">Habilitar envío</button>
+                <p class="small text-body-secondary mb-0" id="ayuda-armar">Inicia desarmado. Tras habilitar, muestra ambas manos en neutral antes del primer gesto.</p>
+              </div>
+            </section>
           </div>
-        </section>
+          <div class="col-md-6 col-xl-3">
+            <section class="card h-100" aria-labelledby="titulo-sesion">
+              <div class="card-header"><h2 id="titulo-sesion" class="h6 mb-0">Sesión y conexión AWS</h2></div>
+              <div class="card-body">
+                <form id="form-login" class="d-grid gap-2" autocomplete="on" novalidate>
+                  <div>
+                    <label class="form-label small mb-1" for="login-email">Correo</label>
+                    <input class="form-control form-control-sm" type="email" id="login-email" name="email" autocomplete="username" required maxlength="120">
+                  </div>
+                  <div>
+                    <label class="form-label small mb-1" for="login-password">Contraseña</label>
+                    <input class="form-control form-control-sm" type="password" id="login-password" name="password" autocomplete="current-password" required maxlength="128">
+                  </div>
+                  <button type="submit" class="btn btn-sm btn-primary" id="btn-login">Iniciar sesión</button>
+                  <p class="small text-body-secondary mb-0">Cuenta del backend existente. El token se guarda solo en esta pestaña.</p>
+                </form>
+                <div id="sesion-activa" hidden>
+                  <p class="mb-2 small"><span class="text-body-secondary">Usuario:</span> <strong id="sesion-usuario"></strong></p>
+                  <label class="form-label small mb-1" for="sel-unidad">Unidad</label>
+                  <select class="form-select form-select-sm mb-2" id="sel-unidad" aria-describedby="ayuda-unidad"></select>
+                  <p class="mb-2 small" id="ayuda-unidad"><span class="text-body-secondary">Catálogo:</span> <span id="sesion-catalogo">—</span></p>
+                  <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-info" id="btn-wss">Reconectar WSS</button>
+                    <button type="button" class="btn btn-sm btn-outline-warning" id="btn-wss-caida" title="Prueba D: cierra el WSS como una caída de red">Simular caída WSS</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-logout">Cerrar sesión</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+          <div class="col-md-6 col-xl-3">
+            <section class="card h-100" aria-labelledby="titulo-estado">
+              <div class="card-header"><h2 id="titulo-estado" class="h6 mb-0">Indicadores</h2></div>
+              <ul class="list-group list-group-flush" id="indicadores">
+                <li class="list-group-item d-flex justify-content-between"><span>Cámara</span><span class="ind" data-ind="camara" data-nivel="off">Apagada</span></li>
+                <li class="list-group-item d-flex justify-content-between"><span>Modelo</span><span class="ind" data-ind="modelo" data-nivel="off">Sin cargar</span></li>
+                <li class="list-group-item d-flex justify-content-between"><span>API AWS</span><span class="ind" data-ind="api" data-nivel="off">Sin verificar</span></li>
+                <li class="list-group-item d-flex justify-content-between"><span>WSS</span><span class="ind" data-ind="wss" data-nivel="off">Sin conectar</span></li>
+                <li class="list-group-item d-flex justify-content-between"><span>RDS</span><span class="ind" data-ind="rds" data-nivel="off">Sin verificar</span></li>
+              </ul>
+            </section>
+          </div>
+          <div class="col-md-6 col-xl-3">
+            <section class="card h-100" aria-labelledby="titulo-comando">
+              <div class="card-header"><h2 id="titulo-comando" class="h6 mb-0">Gesto → comando</h2></div>
+              <div class="card-body">
+                <dl class="kv mb-0" aria-live="polite">
+                  <dt>Gesto estable</dt><dd id="v-gesto">—</dd>
+                  <dt>Comando solicitado</dt><dd id="v-comando">—</dd>
+                  <dt>Respuesta HTTP</dt><dd id="v-http">—</dd>
+                  <dt>Último evento WSS</dt><dd id="v-evento">—</dd>
+                  <dt>Movimiento activo</dt><dd id="v-activo">—</dd>
+                </dl>
+                <p class="small text-body-secondary mt-2 mb-0">Una respuesta HTTP aceptada o un evento WSS no confirman ejecución física.</p>
+              </div>
+            </section>
+          </div>
+        </div>
       </div>
 
       <!-- ===== Leyenda ===== -->
