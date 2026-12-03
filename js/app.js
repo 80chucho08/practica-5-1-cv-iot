@@ -12,6 +12,7 @@ import { createRestSender, mapSymbolsToCatalog } from './command-adapter.js';
 import * as api from './api-client.js';
 import { createWsClient, WS_STATUS } from './ws-client.js';
 import * as ui from './ui.js';
+import { createCranePanel } from './crane-panel.js';
 
 const { el } = ui;
 const ctx2d = el.canvas.getContext('2d');
@@ -42,6 +43,8 @@ const app = {
 const localSender = createLocalSender(CONTROL_CONFIG.localLatencyMs);
 let restSender = null;
 const controller = createCommandController({ config: CONTROL_CONFIG, symbols: SYMBOLS, sender: localSender });
+// Simulación 3D: solo en modo local (no toca el envío real ni la sesión).
+const cranePanel = createCranePanel({ controller, STATES, log: ui.log });
 
 // Un cliente WSS por unidad: al cambiar de unidad se cierra el anterior y se crea otro.
 let ws = { close() {}, connect() {}, status: WS_STATUS.DESCONECTADO };
@@ -214,6 +217,7 @@ el.btnArm.addEventListener('click', () => {
 el.chkLocal.addEventListener('change', () => {
   // Cambiar de fuente/modo siempre desarma (y detiene si había algo activo).
   if (controller.getState().mode !== STATES.DESARMADO) controller.disarm('cambio de modo');
+  cranePanel.mostrar(el.chkLocal.checked);
   ui.log(el.chkLocal.checked ? 'Modo local activado (simulación).' : 'Modo local desactivado: el envío será REAL al habilitarlo.', el.chkLocal.checked ? 'info' : 'warn');
   refreshArmButton();
 });
@@ -582,6 +586,7 @@ ui.setHand('Left', null); ui.setHand('Right', null);
 ui.setControlState(STATES.DESARMADO);
 ui.setIndicator('wss', 'off', 'Sin conectar');
 refreshArmButton();
+cranePanel.mostrar(el.chkLocal.checked);
 el.btnClear.addEventListener('click', ui.clearLog);
 ui.log('Aplicación lista. Estado inicial: DESARMADO, modo local.', 'info');
 revisarSalud().then(() => {

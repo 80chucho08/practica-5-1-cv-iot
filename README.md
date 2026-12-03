@@ -22,6 +22,7 @@ Aplicación web **independiente** (solo frontend, sin compilación) que detecta 
 | 8 | Pruebas funcionales A–E con Postman como cliente WSS ([docs/pruebas-funcionales.md](docs/pruebas-funcionales.md)) | Ejecutadas; falta llenar la tabla de resultados |
 | 9 | GitHub + Vercel + CORS del origen Vercel | Pendiente |
 | 10 | Guía de integración con CONTROL ([docs/integracion-control.md](docs/integracion-control.md)), evidencias, PDF | Guía hecha; evidencias y PDF pendientes |
+| 11 | Simulación 3D de la excavadora en modo local ([docs/grua-3d.md](docs/grua-3d.md)) | Hecho; movimientos confirmados con el vehículo real |
 
 ## Estructura
 
@@ -29,6 +30,7 @@ Aplicación web **independiente** (solo frontend, sin compilación) que detecta 
 practica-5-1-cv-iot/
 ├── index.html              Interfaz (Bootstrap 5.3.3 por CDN con SRI)
 ├── css/styles.css          Estilos propios: escenario video+canvas, indicadores, foco visible
+├── css/crane-sim.css       Visor 3D y HUD de la simulación
 ├── assets/favicon.svg
 ├── js/
 │   ├── app.js              Orquestador: cámara → detector → gestos → controlador → UI
@@ -41,8 +43,11 @@ practica-5-1-cv-iot/
 │   ├── command-adapter.js  Símbolo gestual → id_comando real; sender REST inyectable (reutilizable en CONTROL)
 │   ├── ws-client.js        WSS: ticket por intento, reconexión con límite, filtro por unidad y tipo
 │   ├── ui.js               Solo DOM (textContent), dibujo en canvas
+│   ├── crane-panel.js      Panel 3D: controlador → simulación, solo en modo local
+│   ├── crane-sim/          Simulación 3D reutilizable (config, cinemática y empuje puros, modelo, escena)
 │   └── theme.js            Tema claro/oscuro (switch en el header; preferencia en localStorage)
 ├── docs/integracion-control.md  Guía de integración futura con CONTROL
+├── docs/grua-3d.md         Simulación 3D: movimientos, API del módulo, cómo reutilizarla
 ├── tests/                  node:test con landmarks sintéticos y WebSocket falso
 ├── servidor_local.py       Servidor estático en http://localhost:3000
 └── package.json            Solo scripts (sin dependencias)
@@ -55,6 +60,7 @@ practica-5-1-cv-iot/
 | `@mediapipe/tasks-vision` (bundle + WASM) | **1.2.3** (fijada, misma versión para ambos) | cdn.jsdelivr.net |
 | Modelo `hand_landmarker.task` | float16 / 1 (oficial) | storage.googleapis.com/mediapipe-models |
 | Bootstrap (solo CSS) | 5.3.3 con SRI | cdn.jsdelivr.net |
+| Three.js (simulación 3D, import map) | **0.170.0** (fijada) | cdn.jsdelivr.net |
 | Node.js (solo para pruebas) | ≥ 18 (probado en 22.14) | local |
 | Python (solo servidor local) | ≥ 3.8 | local |
 
@@ -79,6 +85,7 @@ npm test
 Cámara → Hand Landmarker (21 pts × 2) → gesture-engine (gesto por mano)
        → combineHands (candidato de cuadro) → command-controller (filtro + arbitraje + estado)
        → sender (local simulado | REST real) → evento WSS
+                                                   ↘ (solo modo local) simulación 3D de la excavadora
 ```
 
 ## Geometría de gestos
@@ -150,6 +157,7 @@ modelo. La confianza de lateralidad del modelo se muestra por separado.
 | Espejo y lateralidad | Levantar solo la mano izquierda: la etiqueta “Izquierda” debe seguirla con y sin espejo |
 | Calibración | Botón Calibrar con ambas manos abiertas: consola muestra neutral por mano y lateralidad |
 | Modo local | Habilitar envío → neutral → gesto 250 ms: consola “Solicitud … simulado (sin red)” una sola vez |
+| Simulación 3D | En modo local, el panel derecho mueve la excavadora con el gesto; DETENER la congela; sin modo local el panel se oculta. `npm test` cubre la cinemática |
 | `api-client.js` | Indicadores API/RDS: “Sin conexión” con la EC2 apagada; “En línea”/“Conectada” encendida |
 
 ## Seguridad (checklist)
